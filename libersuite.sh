@@ -20,7 +20,7 @@ DNSTT_BIN="$DNSTT_DIR/dnstt-server-linux-amd64"
 SLIPSTREAM_BIN="$SLIPSTREAM_DIR/slipstream-server"
 LIBER_BIN="$LIBER_DIR/panel"
 
-INSTALL_URL="https://raw.githubusercontent.com/omid-official/libersuite-panel/main/install.sh"
+INSTALL_URL="https://raw.githubusercontent.com/NotEduCo342/libersuite-panel/main/install.sh"
 
 STATIC_TOKEN="LCHepgjuVVy6UQRcXWdT8MFUMaAm31Xu8huIC93UZkorBtwkUw3IBDG1ZtfWMqAIOpOkjz5ulpXMq5exBiJl38b2AHQQokvpAFeOfXwqboY="
 

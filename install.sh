@@ -4,11 +4,11 @@ set -e
 
 DNSTT_URL="https://dnstt.network/dnstt-server-linux-amd64"
 SLIPSTREAM_URL="https://github.com/omid-official/slipstream-rust/releases/download/v0.1.0/slipstream-server-linux-amd64"
-LIBERSUITE_URL=$(curl -s https://api.github.com/repos/omid-official/libersuite-panel/releases/latest \
+LIBERSUITE_URL=$(curl -s https://api.github.com/repos/NotEduCo342/libersuite-panel/releases/latest \
   | grep browser_download_url \
   | grep libersuite-panel-linux-amd64 \
   | cut -d '"' -f 4)
-LIBERSUITE_SH_URL="https://raw.githubusercontent.com/omid-official/libersuite-panel/main/libersuite.sh"
+LIBERSUITE_SH_URL="https://raw.githubusercontent.com/NotEduCo342/libersuite-panel/main/libersuite.sh"
 
 BASE_DIR="$HOME/libersuite"
 DNSTT_DIR="$BASE_DIR/dnstt"
