@@ -174,7 +174,7 @@ EOF
   for ((i = 0; i < ${#SLIPSTREAM_DOMAINS[@]}; i++)); do
     slip_instance_port=$((SLIPSTREAM_PORT + i))
     slip_domain="${SLIPSTREAM_DOMAINS[$i]}"
-    echo "$SLIPSTREAM_BIN --dns-listen-host 127.0.0.1 --dns-listen-port $slip_instance_port --domain $slip_domain --cert $SLIPSTREAM_DIR/cert.pem --key $SLIPSTREAM_DIR/key.pem --target-address 127.0.0.1:$LIBERSUITE_PORT &" >> "$SLIPSTREAM_RUNNER"
+    echo "$SLIPSTREAM_BIN --dns-listen-host 127.0.0.1 --dns-listen-port $slip_instance_port --domain $slip_domain --cert $SLIPSTREAM_DIR/cert.pem --key $SLIPSTREAM_DIR/key.pem --target-address 127.0.0.1:$LIBERSUITE_PORT --idle-timeout-seconds 0 --reset-seed $SLIPSTREAM_DIR/reset-seed.hex &" >> "$SLIPSTREAM_RUNNER"
   done
 
   cat >> "$SLIPSTREAM_RUNNER" <<EOF
@@ -289,6 +289,21 @@ EOF
       fi
     done
     build_slipstream_addrs
+    # Apply conntrack/FD tuning once if not already present
+    if [[ ! -f /etc/sysctl.d/99-slipstream-conntrack.conf ]]; then
+      CONNTRACK_MAX=262144
+      RAM_GB=$(awk '/MemTotal/ {printf "%d", $2/1024/1024}' /proc/meminfo 2>/dev/null || echo 2)
+      if   [[ $RAM_GB -ge 8 ]]; then CONNTRACK_MAX=524288
+      elif [[ $RAM_GB -ge 2 ]]; then CONNTRACK_MAX=262144
+      else                            CONNTRACK_MAX=131072
+      fi
+      tee /etc/sysctl.d/99-slipstream-conntrack.conf > /dev/null <<SYSCTL_EOF
+net.netfilter.nf_conntrack_max = $CONNTRACK_MAX
+net.netfilter.nf_conntrack_udp_timeout = 15
+net.netfilter.nf_conntrack_udp_timeout_stream = 60
+SYSCTL_EOF
+      sysctl --system -q 2>/dev/null || sysctl -p /etc/sysctl.d/99-slipstream-conntrack.conf 2>/dev/null || true
+    fi
     write_slipstream_runner
 
     tee "$SLIPSTREAM_SERVICE" > /dev/null <<EOF
@@ -301,6 +316,7 @@ ExecStart=$SLIPSTREAM_RUNNER
 Restart=always
 User=$(whoami)
 WorkingDirectory=$SLIPSTREAM_DIR
+LimitNOFILE=65535
 
 [Install]
 WantedBy=multi-user.target

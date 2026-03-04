@@ -114,7 +114,10 @@ func (d *DnsDispatcher) matchTarget(qName string) *net.UDPAddr {
 
 func forwardDNS(w dns.ResponseWriter, r *dns.Msg, target *net.UDPAddr) {
 	c := dns.Client{}
-	c.Timeout = 2 * time.Second
+	// 5s timeout: slipstream/QUIC may need more time to prepare a response
+	// under congestion or when building reply data.  2s was too tight and
+	// caused silent drops that accumulated bad QUIC retransmit state.
+	c.Timeout = 5 * time.Second
 
 	resp, _, err := c.Exchange(r, target.String())
 	if err != nil {
